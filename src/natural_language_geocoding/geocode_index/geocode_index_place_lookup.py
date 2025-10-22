@@ -13,7 +13,10 @@ from natural_language_geocoding.geocode_index.geoplace import (
     GeoPlaceSourceType,
     GeoPlaceType,
 )
-from natural_language_geocoding.geocode_index.hierachical_place_cache import PlaceCache
+from natural_language_geocoding.geocode_index.hierachical_place_cache import (
+    HierchicalPlaceCache,
+    PlaceCache,
+)
 from natural_language_geocoding.geocode_index.index import (
     GeocodeIndex,
     GeoPlaceIndexField,
@@ -30,10 +33,11 @@ from natural_language_geocoding.place_lookup import PlaceLookup, PlaceSearchRequ
 
 
 def _continent_country_region_to_conditions(
-    place_cache: PlaceCache,
+    place_cache: PlaceCache | HierchicalPlaceCache,
     continent_name: str | None = None,
     country_name: str | None = None,
     region_name: str | None = None,
+    place_type: GeoPlaceType | str | None = None,
 ) -> list[QueryCondition]:
     """Create query conditions to limit found places to any specified continent, country, or region."""
     should_conds: list[QueryCondition] = []
@@ -43,12 +47,25 @@ def _continent_country_region_to_conditions(
     if continent_name:
         continent_ids = place_cache.find_ids(name=continent_name, place_type=GeoPlaceType.continent)
         if len(continent_ids) == 0:
-            raise ValueError(f"Unable to find continent with name [{continent_name}]")
-        if len(continent_ids) > 1:
+            # For ocean and sea types, skip the continent constraint if the continent is not found
+            # This handles cases like "Arctic Ocean" where "Arctic" is not a valid continent
+            place_type_value = place_type if isinstance(place_type, str) else (
+                place_type.value if place_type else None
+            )
+            is_water_body = place_type_value in (
+                GeoPlaceType.ocean.value,
+                GeoPlaceType.sea.value,
+                GeoPlaceType.marinearea.value,
+            )
+            if not is_water_body:
+                raise ValueError(f"Unable to find continent with name [{continent_name}]")
+            # For water bodies, skip the continent constraint
+        elif len(continent_ids) > 1:
             raise Exception(f"Unexpectedly found multiple continents with name [{continent_name}]")
-        should_conds.append(
-            QueryDSL.term(GeoPlaceIndexField.hierarchies_continent_id, next(iter(continent_ids)))
-        )
+        elif len(continent_ids) == 1:
+            should_conds.append(
+                QueryDSL.term(GeoPlaceIndexField.hierarchies_continent_id, next(iter(continent_ids)))
+            )
 
     if country_name:
         country_ids = place_cache.find_ids(
@@ -129,7 +146,8 @@ class GeocodeIndexPlaceLookup(PlaceLookup):
         should_conds = [
             *should_conds,
             *_continent_country_region_to_conditions(
-                self._place_cache, request.in_continent, request.in_country, request.in_region
+                self._place_cache, request.in_continent, request.in_country, request.in_region,
+                place_type=request.place_type
             ),
         ]
 
