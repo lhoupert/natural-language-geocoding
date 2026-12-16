@@ -62,7 +62,7 @@ events==0.5
     # via opensearch-py
 executing==2.2.1
     # via stack-data
-filelock==3.19.1
+filelock==4.3.0
     # via virtualenv
 folium==0.20.0
     # via streamlit-folium
