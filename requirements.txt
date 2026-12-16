@@ -70,7 +70,7 @@ function-schema==0.4.5
     # via e84-geoai-common
 gitdb==4.0.12
     # via gitpython
-gitpython==3.1.45
+gitpython==3.2.1
     # via streamlit
 identify==2.6.14
     # via pre-commit
