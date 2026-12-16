@@ -302,7 +302,7 @@ urllib3==2.5.0
     #   botocore
     #   opensearch-py
     #   requests
-virtualenv==20.34.0
+virtualenv==21.14.13
     # via pre-commit
 watchdog==6.0.0
     # via
