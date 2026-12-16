@@ -180,7 +180,7 @@ ptyprocess==0.7.0
     # via pexpect
 pure-eval==0.2.3
     # via stack-data
-pyarrow==21.0.0
+pyarrow==23.0.1
     # via streamlit
 pydantic==2.11.7
     # via e84-geoai-common
