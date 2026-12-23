@@ -188,7 +188,7 @@ pydantic-core==2.33.2
     # via pydantic
 pydeck==0.9.1
     # via streamlit
-pygments==2.19.2
+pygments==2.20.0
     # via
     #   ipython
     #   ipython-pygments-lexers
