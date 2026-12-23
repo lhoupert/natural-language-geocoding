@@ -198,7 +198,7 @@ pyproject-hooks==1.2.0
     # via build
 pyright==1.1.405
     # via natural-language-geocoding (pyproject.toml)
-pytest==8.4.2
+pytest==9.0.3
     # via
     #   natural-language-geocoding (pyproject.toml)
     #   pytest-watch
