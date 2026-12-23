@@ -172,7 +172,7 @@ pre-commit-hooks==6.0.0
     # via natural-language-geocoding (pyproject.toml)
 prompt-toolkit==3.0.52
     # via ipython
-protobuf==6.32.0
+protobuf==6.33.5
     # via streamlit
 psutil==7.0.0
     # via ipykernel
